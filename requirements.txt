@@ -1,0 +1,21 @@
+# Core agent + RAG
+langgraph>=0.2.0
+langchain>=0.3.0
+langchain-core>=0.3.0
+langchain-community>=0.3.0
+langchain-text-splitters>=0.3.0
+langchain-nvidia-ai-endpoints>=0.3.0
+
+# Vector store
+faiss-cpu>=1.8.0
+
+# Config
+pydantic-settings>=2.0.0
+python-dotenv>=1.0.0
+
+# Guardrails (optional; the app degrades gracefully if absent)
+nemoguardrails>=0.11.0
+
+# Dev / CI
+pytest>=8.0.0
+ruff>=0.6.0

@@ -1,0 +1,13 @@
+# Colang rails: keep the assistant on-topic for the knowledge base.
+
+define user ask off topic
+  "what do you think about politics"
+  "tell me a joke"
+  "write me some code"
+
+define bot refuse off topic
+  "I'm a knowledge-base assistant and can only answer questions about the indexed documents."
+
+define flow off topic
+  user ask off topic
+  bot refuse off topic

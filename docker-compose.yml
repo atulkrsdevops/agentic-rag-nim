@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    env_file: .env
+    volumes:
+      - ./storage:/app/storage      # persist the FAISS index across runs
+      - ./data:/app/data            # mount your own corpus here
+    stdin_open: true
+    tty: true
