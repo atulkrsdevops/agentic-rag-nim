@@ -9,13 +9,13 @@ Guardrails**, and the whole thing is containerised with an eval suite and CI.
 It is designed as a single portfolio + study artifact that touches almost every
 domain on **both** NVIDIA exam blueprints:
 
-- **NCA-GENL** — Generative AI with LLMs (Associate)
-- **NCP-AAI** — Agentic AI (Professional)
+* **NCA-GENL** — Generative AI with LLMs (Associate)
+* **NCP-AAI** — Agentic AI (Professional)
 
-> Runs end-to-end for **free** against the hosted NIM endpoints. No local GPU
+> Runs end-to-end for \*\*free\*\* against the hosted NIM endpoints. No local GPU
 > and no paid services are required.
 
----
+\---
 
 ## Why this is "agentic" and not just RAG
 
@@ -24,22 +24,22 @@ retrieval and self-corrects — the recognisable Corrective-RAG (CRAG) pattern:
 
 ```mermaid
 flowchart TD
-    A[User question] --> G1{input guardrail}
-    G1 -- blocked --> X[Safe refusal]
-    G1 -- allowed --> R[retrieve]
-    R --> GD[grade_documents]
-    GD -- relevant docs --> GEN[generate]
-    GD -- weak/irrelevant --> TQ[transform_query]
+    A\[User question] --> G1{input guardrail}
+    G1 -- blocked --> X\[Safe refusal]
+    G1 -- allowed --> R\[retrieve]
+    R --> GD\[grade\_documents]
+    GD -- relevant docs --> GEN\[generate]
+    GD -- weak/irrelevant --> TQ\[transform\_query]
     TQ --> R
     GEN --> G2{output guardrail}
-    G2 --> ANS[Answer + sources]
+    G2 --> ANS\[Answer + sources]
 ```
 
-The `grade_documents` and `transform_query` nodes give the system a plan-act-reflect
+The `grade\_documents` and `transform\_query` nodes give the system a plan-act-reflect
 loop with a retry budget — that is the agentic behaviour the NCP-AAI blueprint cares
 about (reasoning, planning, self-correction), not just a linear chain.
 
----
+\---
 
 ## Demo
 
@@ -48,69 +48,67 @@ each node traced for latency:
 
 ```text
 > How many days can I work remotely?
-node=retrieve         duration_ms=883   n_docs=3
-node=grade_documents  duration_ms=2425  kept=1
-node=generate         duration_ms=908   chars=66
+node=retrieve         duration\_ms=883   n\_docs=3
+node=grade\_documents  duration\_ms=2425  kept=1
+node=generate         duration\_ms=908   chars=66
 
 You can work remotely up to 3 days per week with manager approval.
-sources: remote_work_policy.md
+sources: remote\_work\_policy.md
 ```
 
-Note `grade_documents` retrieved 3 chunks but **kept only 1** as relevant before
+Note `grade\_documents` retrieved 3 chunks but **kept only 1** as relevant before
 generating — the Corrective-RAG grader filtering out irrelevant context, visible
 in the trace. Ask something outside the corpus and the graph rewrites the query
 and retries before conceding it lacks the answer.
 
-<!-- Optional: add a terminal screenshot, then uncomment the line below.
-![CLI trace](docs/screenshots/cli_trace.png) -->
+!\[CLI trace](docs/screenshots/nvidiaRAG1.jpg)
 
 ## Results
 
-The eval harness (`python -m eval.run_eval`) runs a labelled question set through
+The eval harness (`python -m eval.run\_eval`) runs a labelled question set through
 the agent and grades each answer with an LLM-as-judge:
 
 ```text
-[1] PASS  How many days can I work remotely each week?
-[2] PASS  What is the home-office stipend?
-[3] PASS  How much annual leave do full-time employees get?
-[4] PASS  When is a receipt required for expenses?
-[5] PASS  What is the parental leave for the primary caregiver?
+\[1] PASS  How many days can I work remotely each week?
+\[2] PASS  What is the home-office stipend?
+\[3] PASS  How much annual leave do full-time employees get?
+\[4] PASS  When is a receipt required for expenses?
+\[5] PASS  What is the parental leave for the primary caregiver?
 
 accuracy: 5/5 = 100%
 avg latency: 3.9s
 ```
 
-<!-- Optional: add a screenshot of the eval run, then uncomment the line below.
-![Eval results](docs/screenshots/eval_results.png) -->
+!\[CLI trace](docs/screenshots/nvidiaRAG2.jpg)
 
-**Performance note.** Per-node timing shows `grade_documents` (~2s) dominates
+**Performance note.** Per-node timing shows `grade\_documents` (\~2s) dominates
 latency because it makes one LLM call per retrieved document, sequentially.
 Batching the documents into a single grading call or grading them in parallel is
 the obvious next optimization and would roughly halve end-to-end latency.
 
----
+\---
 
 ## How it maps to the exam blueprints
 
-| Component | File | NCA-GENL domain | NCP-AAI domain |
-|---|---|---|---|
-| NIM chat client (OpenAI-compatible) | `src/llm.py` | LLM integration & deployment | Knowledge integration & agent dev |
-| NeMo Retriever embeddings + FAISS | `src/embeddings.py`, `src/ingest.py`, `src/retriever.py` | RAG, data preprocessing | Retrieval pipelines |
-| LangGraph state machine | `src/graph.py` | — | Agent architecture & design, agent development |
-| Document grading / query rewrite | `src/graph.py` | prompt engineering | Reasoning & planning |
-| NeMo Guardrails | `src/guardrails.py`, `config/guardrails/` | alignment | Reliability guardrails |
-| Tracing + token/latency logging | `src/observability.py` | experimentation | Observability |
-| Eval harness (LLM-as-judge) | `eval/run_eval.py` | experiment design, evaluation | Evaluation & tuning |
-| Docker + compose + CI | `Dockerfile`, `docker-compose.yml`, `.github/` | software development | Deployment & scaling |
+|Component|File|NCA-GENL domain|NCP-AAI domain|
+|-|-|-|-|
+|NIM chat client (OpenAI-compatible)|`src/llm.py`|LLM integration \& deployment|Knowledge integration \& agent dev|
+|NeMo Retriever embeddings + FAISS|`src/embeddings.py`, `src/ingest.py`, `src/retriever.py`|RAG, data preprocessing|Retrieval pipelines|
+|LangGraph state machine|`src/graph.py`|—|Agent architecture \& design, agent development|
+|Document grading / query rewrite|`src/graph.py`|prompt engineering|Reasoning \& planning|
+|NeMo Guardrails|`src/guardrails.py`, `config/guardrails/`|alignment|Reliability guardrails|
+|Tracing + token/latency logging|`src/observability.py`|experimentation|Observability|
+|Eval harness (LLM-as-judge)|`eval/run\_eval.py`|experiment design, evaluation|Evaluation \& tuning|
+|Docker + compose + CI|`Dockerfile`, `docker-compose.yml`, `.github/`|software development|Deployment \& scaling|
 
----
+\---
 
 ## Prerequisites
 
 1. Python 3.10+
-2. A free NVIDIA API key: sign up at <https://build.nvidia.com>, generate a key
-   (it looks like `nvapi-...`). The free tier ships with API credits — enough to
-   build and demo this project.
+2. A free NVIDIA API key: sign up at [https://build.nvidia.com](https://build.nvidia.com), generate a key
+(it looks like `nvapi-...`). The free tier ships with API credits — enough to
+build and demo this project.
 
 ## Quickstart
 
@@ -121,7 +119,7 @@ make setup                      # or: pip install -r requirements.txt
 # 2. configure
 cp .env.example .env            # then paste your nvapi-... key into .env
 
-# 3. build the vector index from data/sample_docs
+# 3. build the vector index from data/sample\_docs
 make ingest
 
 # 4. ask questions
@@ -141,6 +139,7 @@ docker compose run --rm app python -m src.app
 ```
 
 ## Project structure
+
 ## Swapping models
 
 Every model is a one-line change in `.env`. Browse the catalog at
@@ -157,11 +156,12 @@ portfolio piece.
 
 ## Stretch goals
 
-- Add a web fallback node (tool use) when the local corpus can't answer.
-- Add a second agent (a "critic") and turn this into a multi-agent graph.
-- Self-host the NIM container instead of using hosted endpoints (free for dev).
-- Add a Streamlit/Gradio UI and screenshots for the README.
+* Add a web fallback node (tool use) when the local corpus can't answer.
+* Add a second agent (a "critic") and turn this into a multi-agent graph.
+* Self-host the NIM container instead of using hosted endpoints (free for dev).
+* Add a Streamlit/Gradio UI and screenshots for the README.
 
 ## License
 
 MIT
+
